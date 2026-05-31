@@ -138,3 +138,4 @@ dmypy.json
 
 
 .gigaide/gigaide.properties
+*.sqlite
