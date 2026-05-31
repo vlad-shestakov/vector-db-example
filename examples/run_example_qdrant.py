@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from qdrant_client import QdrantClient
+from qdrant_client import QdrantClient, models
 
 # Путь к локальной базе данных
 DB_PATH = Path(__file__).parent.parent / "db" / "qdrant"
@@ -40,29 +40,34 @@ def run():
     )
     print(f"Коллекция '{COLLECTION_NAME}' создана\n")
 
-    # Добавить документы — fastembed автоматически вычисляет эмбединги на лету
+    # Добавить документы — fastembed вычисляет эмбединги через models.Document
     print("Добавление документов...")
-    client.add(
+    client.upsert(
         collection_name=COLLECTION_NAME,
-        documents=[doc["text"] for doc in DOCUMENTS],
-        metadata=[{"category": doc["category"]} for doc in DOCUMENTS],
-        ids=[doc["id"] for doc in DOCUMENTS],
+        points=[
+            models.PointStruct(
+                id=doc["id"],
+                vector=models.Document(text=doc["text"], model=client.embedding_model_name),
+                payload={"text": doc["text"], "category": doc["category"]},
+            )
+            for doc in DOCUMENTS
+        ],
     )
     print(f"Добавлено {len(DOCUMENTS)} документов\n")
 
-    # Семантический поиск — эмбединг запроса вычисляется на лету
+    # Семантический поиск — эмбединг запроса вычисляется через models.Document
     print(f"Запрос: '{QUERY_TEXT}'")
-    results = client.query(
+    response = client.query_points(
         collection_name=COLLECTION_NAME,
-        query_text=QUERY_TEXT,
+        query=models.Document(text=QUERY_TEXT, model=client.embedding_model_name),
         limit=3,
+        with_payload=True,
     )
 
     print("\nРезультаты поиска:")
-    for i, result in enumerate(results, 1):
-        score = result.score
-        text = result.document
-        print(f"  {i}. [{score:.4f}] {text}")
+    for i, point in enumerate(response.points, 1):
+        text = point.payload.get("text", "")
+        print(f"  {i}. [{point.score:.4f}] {text}")
 
     print("\n=== Готово ===")
 
