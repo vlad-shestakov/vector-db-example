@@ -7,4 +7,9 @@ if __name__ == "__main__":
     print()
 
     from examples.run_example_qdrant import run as run_qdrant
-    run_qdrant()
+    # run_qdrant()
+
+    # print()
+
+    from examples.run_example_qdrant_cyrillic import run as run_qdrant_cyrillic
+    run_qdrant_cyrillic()
