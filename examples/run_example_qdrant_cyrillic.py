@@ -8,9 +8,9 @@ DB_PATH = Path(__file__).parent.parent / "db" / "qdrant"
 # Название коллекции (отдельная от англоязычного примера)
 COLLECTION_NAME = "fruits_cyrillic"
 
-# BAAI/bge-m3 — многоязычная модель, поддерживает русский и другие языки.
+# intfloat/multilingual-e5-large — многоязычная модель, поддерживает русский и другие языки.
 # BAAI/bge-small-en из основного примера обрабатывает только английский текст.
-EMBEDDING_MODEL = "BAAI/bge-m3"
+EMBEDDING_MODEL = "intfloat/multilingual-e5-large"
 
 # Документы: латиница, кириллица, смешанный текст
 DOCUMENTS = [
@@ -27,6 +27,7 @@ QUERIES = [
     ("сладкий тропический фрукт",  "RU → ожидаем: банан, манго, apple/banana"),
     ("sweet tropical fruit",        "EN → ожидаем: banana, mango"),
     ("банан banana",               "mix → перекрёстный поиск"),
+    ("banana банан",               "mix → перекрёстный поиск"),
 ]
 
 
