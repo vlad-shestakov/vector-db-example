@@ -1,7 +1,6 @@
 from pathlib import Path
 
 from qdrant_client import QdrantClient
-from qdrant_client.models import Distance, VectorParams
 
 # Путь к локальной базе данных
 DB_PATH = Path(__file__).parent.parent / "db" / "qdrant"
@@ -34,12 +33,12 @@ def run():
         client.delete_collection(COLLECTION_NAME)
         print(f"Коллекция '{COLLECTION_NAME}' удалена (пересоздание)")
 
-    # Создать коллекцию: размерность 384 (BAAI/bge-small-en-v1.5), метрика COSINE
+    # Создать коллекцию через fastembed-конфиг (именованный вектор совместимый с add/query)
     client.create_collection(
         collection_name=COLLECTION_NAME,
-        vectors_config=VectorParams(size=384, distance=Distance.COSINE),
+        vectors_config=client.get_fastembed_vector_params(),
     )
-    print(f"Коллекция '{COLLECTION_NAME}' создана (384 измерения, COSINE)\n")
+    print(f"Коллекция '{COLLECTION_NAME}' создана\n")
 
     # Добавить документы — fastembed автоматически вычисляет эмбединги на лету
     print("Добавление документов...")
