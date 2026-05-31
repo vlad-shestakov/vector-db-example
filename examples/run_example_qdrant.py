@@ -33,10 +33,12 @@ def run():
         client.delete_collection(COLLECTION_NAME)
         print(f"Коллекция '{COLLECTION_NAME}' удалена (пересоздание)")
 
-    # Создать коллекцию через fastembed-конфиг (именованный вектор совместимый с add/query)
+    # Создать коллекцию через fastembed-конфиг (именованный вектор)
+    fastembed_params = client.get_fastembed_vector_params()
+    vector_name = next(iter(fastembed_params))
     client.create_collection(
         collection_name=COLLECTION_NAME,
-        vectors_config=client.get_fastembed_vector_params(),
+        vectors_config=fastembed_params,
     )
     print(f"Коллекция '{COLLECTION_NAME}' создана\n")
 
@@ -47,7 +49,7 @@ def run():
         points=[
             models.PointStruct(
                 id=doc["id"],
-                vector=models.Document(text=doc["text"], model=client.embedding_model_name),
+                vector={vector_name: models.Document(text=doc["text"], model=client.embedding_model_name)},
                 payload={"text": doc["text"], "category": doc["category"]},
             )
             for doc in DOCUMENTS
@@ -60,6 +62,7 @@ def run():
     response = client.query_points(
         collection_name=COLLECTION_NAME,
         query=models.Document(text=QUERY_TEXT, model=client.embedding_model_name),
+        using=vector_name,
         limit=3,
         with_payload=True,
     )
